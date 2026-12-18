@@ -1,0 +1,8 @@
+access newsroom dashboard:
+  title: 'Use the newsroom dashboard'
+view newsroom audit trail:
+  title: 'View and export the newsroom audit trail'
+  restrict access: true
+work across all units:
+  title: 'Edit news belonging to any unit'
+  restrict access: true

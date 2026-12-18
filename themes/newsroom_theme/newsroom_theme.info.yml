@@ -1,0 +1,13 @@
+name: Newsroom Theme
+type: theme
+description: Bilingual news theme with a picture-led front page.
+package: STELNEX
+core_version_requirement: ^11
+base theme: stark
+libraries:
+  - newsroom_theme/global
+regions:
+  header: Header
+  sections: Sections
+  content: Content
+  footer: Footer

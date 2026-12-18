@@ -1,0 +1,37 @@
+{#
+/**
+ * @file
+ * Front page layout. The lead story comes first for screen readers and phones.
+ */
+#}
+<div class="front">
+  <div class="front__lead">{{ lead }}</div>
+  <div class="front__beside">{{ beside }}</div>
+  <section class="front__latest" aria-labelledby="latest-heading">
+    <h2 id="latest-heading">{{ 'Latest news'|t }}</h2>
+    {{ headlines }}
+  </section>
+</div>
+{% if picks %}
+  <section class="picks" aria-labelledby="picks-heading" data-picks="{{ data_url }}" data-shown="{{ shown }}"
+    data-title-on="{{ 'Picked for you'|t }}" data-because="{{ 'Because you read'|t }}" data-different="{{ 'Something different'|t }}"
+    data-turn-on="{{ 'Turn on personal picks'|t }}" data-turn-off="{{ 'Turn off and forget'|t }}"
+    data-note-on="{{ 'Read a story and your picks will change. Your reading history stays in this browser.'|t }}">
+    <div class="picks__inner">
+      <div class="picks__head">
+        <h2 id="picks-heading">{{ 'Recommended'|t }}</h2>
+        <div class="picks__control" hidden>
+          <p role="status">{{ 'Get picks based on what you read. Your reading history stays in this browser.'|t }}</p>
+          <button type="button"></button>
+        </div>
+      </div>
+      <div class="picks__stories">{{ picks }}</div>
+    </div>
+  </section>
+{% endif %}
+{% for row in rows %}
+  <section class="row" aria-labelledby="{{ row.id }}">
+    <h2 id="{{ row.id }}"><a href="{{ row.url }}">{{ row.title }}</a></h2>
+    <div class="row__stories">{{ row.stories }}</div>
+  </section>
+{% endfor %}

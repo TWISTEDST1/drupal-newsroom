@@ -1,0 +1,52 @@
+{#
+  Article page. The text language is set on the article, because a French page
+  can be showing English text while the translation is being prepared.
+#}
+<article{{ attributes.addClass('article').setAttribute('data-story', node.id) }}>
+  {% if awaiting_translation %}
+    <div class="notice" role="note">
+      <p lang="fr"><strong>Traduction en cours.</strong> Cette page est affichée en anglais en attendant la version française.</p>
+      <p lang="en"><strong>Translation in progress.</strong> This page is shown in English until the French version is ready.</p>
+    </div>
+  {% endif %}
+  <header class="article__header">
+    <h1 lang="{{ text_language }}">{{ node.label }}</h1>
+    <p class="meta"><time datetime="{{ published_iso }}">{{ published_date }}</time> <span>{{ kind }}</span> <a href="{{ topic_url }}">{{ topic }}</a>{% if minutes %} <span>{{ '@count min read'|t({'@count': minutes}) }}</span>{% endif %}</p>
+  </header>
+  {% if picture %}
+    <figure class="article__figure" lang="{{ text_language }}">
+      <img src="{{ picture.src }}" srcset="{{ picture.srcset }}" sizes="{{ picture.sizes }}" width="1600" height="900" alt="{{ picture.alt }}" fetchpriority="high">
+      {% if picture.credit %}<figcaption lang="en">Photo: <a href="{{ picture.credit_url }}">{{ picture.credit }}</a></figcaption>{% endif %}
+    </figure>
+  {% endif %}
+  <div class="article__body" lang="{{ text_language }}">
+    <div class="article__lead">{{ content.field_lead }}</div>
+    {{ content|without('field_lead') }}
+  </div>
+  <aside class="article__side" aria-label="{{ 'About this story'|t }}">
+  <dl class="article__facts">
+    <div><dt>{{ 'Published by'|t }}</dt><dd>{{ unit }}</dd></div>
+    {% if updated_date %}<div><dt>{{ 'Updated'|t }}</dt><dd><time datetime="{{ updated_iso }}">{{ updated_date }}</time></dd></div>{% endif %}
+    <div><dt>{{ 'Keywords'|t }}</dt><dd lang="{{ text_language }}">{{ keywords|join(', ') }}</dd></div>
+  </dl>
+    {% if share_url %}
+      <div class="share">
+        <button type="button" data-copy="{{ share_url }}" data-done="{{ 'Link copied'|t }}" hidden>{{ 'Copy link'|t }}</button>
+        <a href="mailto:?subject={{ node.label|url_encode }}&amp;body={{ share_url|url_encode }}">{{ 'Share by email'|t }}</a>
+        <span role="status"></span>
+      </div>
+    {% endif %}
+    {% if more.topic %}
+      <section class="article__topic" aria-labelledby="topic-heading">
+        <h2 id="topic-heading">{{ 'More on this topic'|t }}</h2>
+        {{ more.topic }}
+      </section>
+    {% endif %}
+  </aside>
+</article>
+{% if more.next %}
+  <section class="row read-next" aria-labelledby="next-heading">
+    <h2 id="next-heading">{{ 'Read next'|t }}</h2>
+    <div class="row__stories">{{ more.next }}</div>
+  </section>
+{% endif %}

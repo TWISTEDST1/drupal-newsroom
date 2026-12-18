@@ -1,0 +1,17 @@
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="{{ path('<front>') }}"><span class="brand__mark" aria-hidden="true"></span>{{ site_name }}</a>
+    {{ page.header }}
+  </div>
+  <div class="sections"><div class="wrap">{{ page.sections }}</div></div>
+</header>
+<main id="main-content" tabindex="-1" class="main wrap{{ is_front ? ' main--front' }}">
+  {{ page.content }}
+</main>
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    {{ page.footer }}
+    <p>{{ 'Built by STELNEX. The organization, people and news are fictional.'|t }} {{ 'Photos come from Wikimedia Commons and are credited on each story.'|t }}</p>
+    <p><a href="{{ path('user.login') }}">{{ 'Staff sign in'|t }}</a></p>
+  </div>
+</footer>

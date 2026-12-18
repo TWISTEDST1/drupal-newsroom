@@ -1,0 +1,5 @@
+.newsroom-counts { display: flex; flex-wrap: wrap; gap: .5rem 2.5rem; margin: 0 0 2rem; padding: 0; list-style: none !important; }
+.newsroom-counts li { margin: 0 !important; list-style: none !important; }
+.newsroom-counts strong { display: block; font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.newsroom-filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-bottom: 1.5rem; }
+.newsroom-filters .form-item { margin: 0; }

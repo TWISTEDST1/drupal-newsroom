@@ -1,0 +1,118 @@
+<?php
+
+/**
+ * @file
+ * Prepares template variables for the newsroom theme.
+ */
+
+use Drupal\file\Entity\File;
+use Drupal\image\Entity\ImageStyle;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_preprocess_page().
+ */
+function newsroom_theme_preprocess_page(array &$variables): void {
+  $routes = ['entity.node.canonical', 'entity.node.latest_version', 'entity.node.revision', 'entity.node.preview'];
+  $variables['is_article'] = in_array(\Drupal::routeMatch()->getRouteName(), $routes, TRUE);
+  if ($variables['is_article']) {
+    // The article template prints its own main heading.
+    unset($variables['page']['content']['nt_title']);
+  }
+  $variables['site_name'] = \Drupal::config('system.site')->get('name');
+}
+
+/**
+ * Implements hook_preprocess_node().
+ */
+function newsroom_theme_preprocess_node(array &$variables): void {
+  /** @var \Drupal\node\NodeInterface $node */
+  $node = $variables['node'];
+  if ($node->bundle() !== 'news') {
+    return;
+  }
+  $page_language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+  $repository = \Drupal::service('entity.repository');
+  $variables['#cache']['contexts'][] = 'languages:language_interface';
+  $variables['text_language'] = $node->language()->getId();
+  $variables['awaiting_translation'] = $page_language !== $variables['text_language'];
+
+  foreach (['topic', 'unit'] as $name) {
+    $term = $node->get("field_$name")->entity;
+    $variables[$name] = $term ? $repository->getTranslationFromContext($term, $page_language)->label() : '';
+    $variables[$name . '_url'] = $term ? $term->toUrl()->toString() : '';
+  }
+  $kinds = options_allowed_values($node->getFieldDefinition('field_kind')->getFieldStorageDefinition(), $node);
+  $variables['kind'] = $kinds[$node->get('field_kind')->value] ?? '';
+
+  $formatter = \Drupal::service('date.formatter');
+  $created = $node->getCreatedTime();
+  $variables['published_date'] = $formatter->format($created, 'custom', 'j F Y', NULL, $page_language);
+  $variables['published_iso'] = gmdate('c', $created);
+  $changed = $node->getChangedTime();
+  $variables['updated_date'] = $changed > $created + 86400 ? $formatter->format($changed, 'custom', 'j F Y', NULL, $page_language) : '';
+  $variables['updated_iso'] = gmdate('c', $changed);
+  $variables['keywords'] = array_column($node->get('field_keywords')->getValue(), 'value');
+  $variables['picture'] = _newsroom_theme_picture($node, $variables['view_mode']);
+
+  if ($variables['view_mode'] === 'full' && !$node->isNew()) {
+    $variables['more'] = _newsroom_theme_more($node);
+    $words = preg_match_all('/\\p{L}+/u', strip_tags($node->get('field_lead')->value . ' ' . $node->get('body')->value));
+    $variables['minutes'] = max(1, (int) round($words / 220));
+    $variables['share_url'] = $node->toUrl('canonical', ['absolute' => TRUE])->toString();
+    $variables['#cache']['tags'][] = 'node_list:news';
+  }
+}
+
+/**
+ * Builds the image data for a news item.
+ */
+function _newsroom_theme_picture(NodeInterface $node, string $view_mode): array {
+  $item = $node->get('field_image')->first();
+  $file = $item ? File::load($item->target_id) : NULL;
+  if (!$file) {
+    return [];
+  }
+  $url = fn(string $style) => \Drupal::service('file_url_generator')->transformRelative(ImageStyle::load($style)->buildUrl($file->getFileUri()));
+  $large = in_array($view_mode, ['full', 'lead'], TRUE);
+  $credit = $node->get('field_image_credit')->first();
+  return [
+    'src' => $url('news_card'),
+    'srcset' => $url('news_small') . ' 400w, ' . $url('news_card') . ' 800w, ' . $url('news_lead') . ' 1600w',
+    'sizes' => $large ? '(min-width: 64rem) 42rem, 94vw' : '(min-width: 64rem) 26rem, (min-width: 40rem) 45vw, 94vw',
+    'alt' => $item->alt,
+    'credit' => $credit?->title,
+    'credit_url' => $credit?->getUrl()->toString(),
+  ];
+}
+
+/**
+ * Builds cards for the recommended stories and headlines on the same topic.
+ */
+function _newsroom_theme_more(NodeInterface $node): array {
+  $recommender = \Drupal::service('newsroom.recommender');
+  $builder = \Drupal::entityTypeManager()->getViewBuilder('node');
+  $next = $recommender->readNext($node, 4);
+  $used = [$node->id(), ...array_map(fn($story) => $story->id(), $next)];
+
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $ids = $storage->getQuery()->accessCheck(TRUE)
+    ->condition('type', 'news')->condition('status', 1)
+    ->condition('field_topic', $node->get('field_topic')->target_id)
+    ->condition('nid', $used, 'NOT IN')
+    ->sort('created', 'DESC')->range(0, 4)->execute();
+  return [
+    'next' => array_map(fn($story) => $builder->view($story, 'teaser'), $next),
+    'topic' => array_values(array_map(fn($story) => $builder->view($recommender->localize($story), 'headline'), $storage->loadMultiple($ids))),
+  ];
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for the header search form.
+ */
+function newsroom_theme_form_search_block_form_alter(array &$form): void {
+  $form['keys']['#title'] = t('Search news');
+  // Setting #id keeps the label and the field connected.
+  $form['keys']['#id'] = 'header-search';
+  unset($form['keys']['#attributes']['title']);
+}

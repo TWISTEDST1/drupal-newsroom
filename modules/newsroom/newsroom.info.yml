@@ -1,0 +1,11 @@
+name: Newsroom
+type: module
+description: Editorial rules, unit permissions, approval queue and audit trail for a bilingual news site.
+package: STELNEX
+core_version_requirement: ^11
+dependencies:
+  - drupal:content_moderation
+  - drupal:content_translation
+  - drupal:search_node
+  - drupal:views
+  - pathauto:pathauto

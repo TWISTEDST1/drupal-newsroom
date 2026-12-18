@@ -1,0 +1,33 @@
+newsroom.home:
+  path: '/home'
+  defaults:
+    _controller: '\Drupal\newsroom\Controller\HomeController::page'
+    _title: 'News from the postal network'
+  requirements:
+    _permission: 'access content'
+newsroom.recommendations:
+  path: '/news/recommendations.json'
+  defaults:
+    _controller: '\Drupal\newsroom\Controller\RecommendationController::list'
+  requirements:
+    _permission: 'access content'
+newsroom.dashboard:
+  path: '/admin/newsroom'
+  defaults:
+    _controller: '\Drupal\newsroom\Controller\DashboardController::page'
+    _title: 'Newsroom'
+  requirements:
+    _permission: 'access newsroom dashboard'
+newsroom.audit:
+  path: '/admin/newsroom/audit'
+  defaults:
+    _controller: '\Drupal\newsroom\Controller\AuditController::page'
+    _title: 'Audit trail'
+  requirements:
+    _permission: 'view newsroom audit trail'
+newsroom.audit_csv:
+  path: '/admin/newsroom/audit.csv'
+  defaults:
+    _controller: '\Drupal\newsroom\Controller\AuditController::csv'
+  requirements:
+    _permission: 'view newsroom audit trail'

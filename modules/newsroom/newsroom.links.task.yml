@@ -1,0 +1,8 @@
+newsroom.dashboard:
+  title: 'Work queue'
+  route_name: newsroom.dashboard
+  base_route: newsroom.dashboard
+newsroom.audit:
+  title: 'Audit trail'
+  route_name: newsroom.audit
+  base_route: newsroom.dashboard

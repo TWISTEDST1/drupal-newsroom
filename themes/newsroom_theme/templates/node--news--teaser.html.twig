@@ -1,0 +1,8 @@
+<article class="card">
+  {% if picture %}
+    <img src="{{ picture.src }}" srcset="{{ picture.srcset }}" sizes="{{ picture.sizes }}" width="800" height="450" alt="{{ picture.alt }}" lang="{{ text_language }}" loading="lazy">
+  {% endif %}
+  <h3 lang="{{ text_language }}"><a href="{{ url }}">{{ node.label }}</a></h3>
+  <div class="card__lead" lang="{{ text_language }}">{{ content.field_lead }}</div>
+  <p class="meta"><time datetime="{{ published_iso }}">{{ published_date }}</time> <span>{{ topic }}</span></p>
+</article>

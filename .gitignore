@@ -1,0 +1,7 @@
+/vendor/
+/web/
+/data/
+ACCOUNTS.txt
+*.sqlite*
+*.log
+.env

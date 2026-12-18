@@ -1,0 +1,13 @@
+services:
+  newsroom.recommender:
+    class: Drupal\newsroom\Recommender
+    arguments: ['@entity_type.manager', '@entity.repository', '@cache.default']
+  newsroom.security_headers:
+    class: Drupal\newsroom\EventSubscriber\SecurityHeaders
+    tags:
+      - { name: event_subscriber }
+  newsroom.search_indexer:
+    class: Drupal\newsroom\EventSubscriber\SearchIndexer
+    arguments: ['@search.search_page_repository']
+    tags:
+      - { name: event_subscriber }

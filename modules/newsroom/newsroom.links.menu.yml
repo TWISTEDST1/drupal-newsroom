@@ -1,0 +1,5 @@
+newsroom.dashboard:
+  title: 'Newsroom'
+  route_name: newsroom.dashboard
+  parent: system.admin
+  weight: -20
